@@ -372,13 +372,13 @@ def _question_form_view(request, pk=None):
     if request.method == 'POST':
         form = QuestionForm(request.POST, instance=instance)
         formset = ChoiceFormSet(request.POST, instance=instance or Question())
-        if form.is_valid():
-            question = form.save()
-            formset = ChoiceFormSet(request.POST, instance=question)
-            if formset.is_valid():
+        if form.is_valid() and formset.is_valid():
+            with transaction.atomic():
+                question = form.save()
+                formset.instance = question
                 formset.save()
-                messages.success(request, 'Question saved.')
-                return redirect('platform_admin:question_list')
+            messages.success(request, 'Question saved.')
+            return redirect('platform_admin:question_list')
     else:
         form = QuestionForm(instance=instance)
         formset = ChoiceFormSet(instance=instance)
@@ -469,13 +469,13 @@ def _ncert_question_form_view(request, pk=None):
     if request.method == 'POST':
         form = NcertQuestionForm(request.POST, instance=instance)
         formset = NcertChoiceFormSet(request.POST, instance=instance or NcertQuestion())
-        if form.is_valid():
-            question = form.save()
-            formset = NcertChoiceFormSet(request.POST, instance=question)
-            if formset.is_valid():
+        if form.is_valid() and formset.is_valid():
+            with transaction.atomic():
+                question = form.save()
+                formset.instance = question
                 formset.save()
-                messages.success(request, 'Question saved.')
-                return redirect('platform_admin:ncert_question_list')
+            messages.success(request, 'Question saved.')
+            return redirect('platform_admin:ncert_question_list')
     else:
         form = NcertQuestionForm(instance=instance)
         formset = NcertChoiceFormSet(instance=instance)
