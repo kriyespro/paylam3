@@ -70,14 +70,35 @@ class QuestionForm(forms.ModelForm):
         }
 
 
+class ChoiceForm(forms.ModelForm):
+    class Meta:
+        model = Choice
+        fields = ['text', 'is_correct', 'order']
+        widgets = {
+            'text': forms.TextInput(attrs=ADMIN_INPUT_ATTRS),
+            'order': forms.NumberInput(attrs={**ADMIN_INPUT_ATTRS, 'style': 'width:70px;'}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['order'].required = False
+        if self.instance.pk is None:
+            # A blank extra row's unsaved Choice() instance already carries
+            # the model field's default (0), which would make Django think
+            # the untouched row "changed" and force full validation on it
+            # (see platform_admin edit-not-saving bug). Clearing the row's
+            # own initial value lets has_changed() correctly treat a
+            # genuinely untouched extra row as empty and skip it.
+            self.initial['order'] = None
+
+    def clean_order(self):
+        return self.cleaned_data.get('order') or 0
+
+
 ChoiceFormSet = forms.inlineformset_factory(
     Question, Choice,
-    fields=['text', 'is_correct', 'order'],
+    form=ChoiceForm,
     extra=1, can_delete=True, min_num=2, validate_min=True,
-    widgets={
-        'text': forms.TextInput(attrs=ADMIN_INPUT_ATTRS),
-        'order': forms.NumberInput(attrs={**ADMIN_INPUT_ATTRS, 'style': 'width:70px;'}),
-    },
 )
 
 
@@ -107,14 +128,29 @@ class NcertQuestionForm(forms.ModelForm):
         }
 
 
+class NcertChoiceForm(forms.ModelForm):
+    class Meta:
+        model = NcertChoice
+        fields = ['text', 'is_correct', 'order']
+        widgets = {
+            'text': forms.TextInput(attrs=ADMIN_INPUT_ATTRS),
+            'order': forms.NumberInput(attrs={**ADMIN_INPUT_ATTRS, 'style': 'width:70px;'}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['order'].required = False
+        if self.instance.pk is None:
+            self.initial['order'] = None
+
+    def clean_order(self):
+        return self.cleaned_data.get('order') or 0
+
+
 NcertChoiceFormSet = forms.inlineformset_factory(
     NcertQuestion, NcertChoice,
-    fields=['text', 'is_correct', 'order'],
+    form=NcertChoiceForm,
     extra=1, can_delete=True, min_num=2, validate_min=True,
-    widgets={
-        'text': forms.TextInput(attrs=ADMIN_INPUT_ATTRS),
-        'order': forms.NumberInput(attrs={**ADMIN_INPUT_ATTRS, 'style': 'width:70px;'}),
-    },
 )
 
 

@@ -29,11 +29,12 @@
             {{ choice_form.id }}
             {{ choice_form.text }}
             <label class="pa-choice-correct">{{ choice_form.is_correct }} Correct</label>
-            <input type="number" name="{{ choice_form.order.html_name }}" value="{{ choice_form.order.value() or loop.index0 }}" class="pa-input" style="width:60px;" placeholder="Order">
+            <input type="number" name="{{ choice_form.order.html_name }}" value="{{ '' if choice_form.order.value() is none else choice_form.order.value() }}" class="pa-input" style="width:60px;" placeholder="{{ loop.index0 }}">
             {% if choice_form.instance.pk %}
             <label class="pa-choice-delete">{{ choice_form.DELETE }} Remove</label>
             {% endif %}
         </div>
+        {% for field in choice_form %}{% for error in field.errors %}<p class="pa-form-error">{{ error }}</p>{% endfor %}{% endfor %}
         {% for error in choice_form.non_field_errors() %}<p class="pa-form-error">{{ error }}</p>{% endfor %}
         {% endfor %}
         <p class="pa-note">Mark exactly one choice "Correct." At least 2 choices required.</p>
